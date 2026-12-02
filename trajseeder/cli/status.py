@@ -10,7 +10,7 @@ def status(
     ],
     verbose: Annotated[
         bool,
-        typer.Option("--verbose", help="Report the status of every individual job in detail. Use other flags to limit reporting."),
+        typer.Option("--verbose", help="Report the status of every individual job in detail. Use status flags to limit reporting."),
     ] = False,
     pending: Annotated[
         bool,

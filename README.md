@@ -373,7 +373,10 @@ After a large preparation campaign, the `verify` command checks that outputs are
 
 ```bash
 trajseeder verify trajseeder_project
+trajseeder verify trajseeder_project 0 1 2 3
 ```
+
+If you only want to check specific jobs, add their numbers to the end of the command. Otherwise, all jobs are checked.
 
 This command is intended to detect issues such as:
 

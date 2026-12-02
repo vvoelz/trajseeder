@@ -8,6 +8,7 @@ from . import status
 from . import clean
 from . import retry_failed
 from . import verify
+from . import export
 
 app = typer.Typer(
     help="trajseeder: Create molecular dynamics simulation seeds from structure ensembles.",
@@ -24,6 +25,8 @@ app.command()(status.status)
 app.command()(clean.clean)
 app.command()(retry_failed.retry_failed)
 app.command()(verify.verify)
+
+app.command()(export.export)
 
 
 def main():

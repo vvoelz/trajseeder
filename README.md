@@ -388,6 +388,18 @@ This command is intended to detect issues such as:
 These checks are being acitvely developed and improved. If you notice trajseeder is producing problematic outputs,
 please report them to us so we can make our verification more robust.
 
+### 8. Export results for F@H
+
+Trajseeder provides functionality to export your simulation seeds in a format usable on Folding @ Home.
+
+```bash
+trajseeder export trajseeder_project
+```
+Your files will be exported into a new subfolder of your project directory <project name>_export.
+
+You may append the --f flag if you wish to silence the warning displayed when not all your jobs are complete.
+
+
 ## Typical Workflow
 
 ```bash

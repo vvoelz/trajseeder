@@ -25,7 +25,7 @@ def export(
         num_fails = sum(get_job_status(j)!="COMPLETE" for j in jobs_path.iterdir())
 
         if num_fails:
-            print(f"\033[31m{num_fails}Jobs are incomplete, would you like to package anyway? [Y/N]\033[0m", flush=True)
+            print(f"\033[31m{num_fails} jobs are incomplete, would you like to package anyway? [Y/N]\033[0m", flush=True)
             user_input = input().strip().lower()
             if user_input != 'y':
                 print(f"Export aborted by user.", flush=True)

@@ -115,7 +115,8 @@ def log_all_jobs_status(project_path: Path) -> None:
     log(f"FAILED: {failed}")
 
 
-def log_all_jobs_verbose(project_path: Path) -> None:
+def log_all_jobs_verbose(project_path: Path,  
+                         onlypending: bool, onlyrunning:bool, onlycomplete:bool, onlyfailed: bool) -> None:
     
     jobs_path = project_path / "jobs"
 
@@ -130,14 +131,44 @@ def log_all_jobs_verbose(project_path: Path) -> None:
             update_job_status(job_path, "FAILED")
             logger = create_logger(job_path, job_path.name[-6:])
             logger.info(f"Previous job run detected as failure (silent crash / abort).")
+            status = get_job_status(job_path)
 
-        log(f"Job#{job_path.name[-6:]}: {status}")
-        log_dict = last_non_heartbeat(job_path)
-        if log_dict is not None:
-            print(f"\t{log_dict['timestamp']}")
-            log(f"\t{log_dict['message']}") 
-        else:
-            log(f"\t<No job.log found or job.log is blank.>")
+        if (onlypending and status == "PENDING") or \
+           (onlyrunning and status == "RUNNING") or \
+           (onlycomplete and status == "COMPLETE") or \
+           (onlyfailed and status == "FAILED") or \
+           (not onlypending and not onlyrunning and not onlycomplete and not onlyfailed):
+
+            log(f"Job#{job_path.name[-6:]}: {status}")
+            log_dict = last_non_heartbeat(job_path)
+            if log_dict is not None:
+                print(f"\t{log_dict['timestamp']}")
+                log(f"\t{log_dict['message']}") 
+            else:
+                log(f"\t<No job.log found or job.log is blank.>")
+
+
+def which_jobs(project_path: Path, check: str) -> None:
+
+    log(f"The following jobs are {check}:")
+    
+    jobs_path = project_path / "jobs"
+
+    for job_path in jobs_path.iterdir():
+
+        status = get_job_status(job_path)
+        
+        stale = status == "RUNNING" and time_since_last_heartbeat(job_path) > 150
+        unknown = status not in {"PENDING", "RUNNING", "FAILED", "COMPLETE"}
+        if stale or unknown:
+                
+            update_job_status(job_path, "FAILED")
+            logger = create_logger(job_path, job_path.name[-6:])
+            logger.info(f"Previous job run detected as failure (silent crash / abort).")
+            status = get_job_status(job_path)
+
+        if status == check:
+            log(f"Job#{job_path.name[-6:]}")
 
 
 def get_job_status(job_path: Path) -> str:

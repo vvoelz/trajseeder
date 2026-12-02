@@ -112,9 +112,9 @@ def _partition_has_gpus(partition: str) -> bool:
 
 
 def _pick_cpus_per_task(partitions: str) -> int:
-    """ Pick from 1,2,4,8, or 32 cpus per task based on partitions """
+    """ Pick from 1,2,4, or, 8 cpus per task based on partitions """
 
-    CPU_CHOICES = (1, 2, 4, 8, 16, 32)
+    CPU_CHOICES = (1, 2, 4, 8)
 
     parts = ",".join(p.strip() for p in partitions.split(",") if p.strip())
     if not parts:
@@ -129,6 +129,27 @@ def _pick_cpus_per_task(partitions: str) -> int:
         raise RuntimeError(f"No nodes found for partitions: {parts}")
 
     return max((c for c in CPU_CHOICES if c <= max(cpus)), default=1)
+
+
+def _pick_mem_gb(partitions: str) -> int:
+    """ Pick from 2, 4, or 8 GB of memory per task based on partitions """
+
+    MEM_CHOICES_GB = (2, 4, 8)
+
+    parts = ",".join(p.strip() for p in partitions.split(",") if p.strip())
+    if not parts:
+        raise ValueError("No partitions given")
+
+    out = _query(["sinfo", "-N", "-h", "-p", parts, "-o", "%m"])
+    if out is None:
+        raise RuntimeError(f"Could not query sinfo for partitions: {parts}")
+
+    mem_mb = [int(line.strip().rstrip("+")) for line in out.splitlines() if line.strip()]
+    if not mem_mb:
+        raise RuntimeError(f"No nodes found for partitions: {parts}")
+
+    # Largest choice that fits on the biggest node (GB -> MB using 1024)
+    return max((g for g in MEM_CHOICES_GB if g * 1024 <= max(mem_mb)), default=MEM_CHOICES_GB[0])
 
 
 def _resolve_partition(input: str | None) -> str | None:
@@ -175,6 +196,7 @@ def make_bash_script(project_path: Path,
         "--job-name=trajseeder",
         "--ntasks=1",
         f"--cpus-per-task={_pick_cpus_per_task(partition)}",
+        f"--mem={_pick_mem_gb(partition)}GB"
         f"--output={log_dir}/%x_%A_%a.out",
         f"--partition={partition}"
     ]

@@ -309,6 +309,8 @@ To summarize job progress:
 ```bash
 trajseeder status trajseeder_project
 trajseeder status trajseeder_project --verbose
+trajseeder status trajseeder_project --verbose --failed
+trajseeder status trajseeder_project --complete
 ```
 
 Example outputs:
@@ -330,6 +332,17 @@ Job#000001: FAILED
         Previous job run detected as failure (silent crash / abort).
 Job#000002: PENDING
         <No job.log found or job.log is blank.>
+```
+
+If you would like to limit which jobs are reported by verbose to a certain status, you can append the flag for that status.
+Using these flags without --verbose reports a list of which jobs are currently at that status.
+
+```text
+The following jobs are PENDING:
+Job#000000
+Job#000023
+Job#000053
+Job#000108
 ```
 
 Job status is tracked using simple `status.txt` files inside each job directory.

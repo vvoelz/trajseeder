@@ -18,10 +18,10 @@ def export(
 
     project_path = Path(project_dir).expanduser().resolve()
     confirm_calibrated(project_path)
-
+    
     if not force:
-        jobs_path = project_path / "jobs"
 
+        jobs_path = project_path / "jobs"
         num_fails = sum(get_job_status(j)!="COMPLETE" for j in jobs_path.iterdir())
 
         if num_fails:

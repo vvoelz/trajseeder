@@ -20,7 +20,7 @@ def run(
     ] = False,
     executor: Annotated[
         str,
-        typer.Option(help="default-serial | default-parallel | slurm | (others, eventually...)"),
+        typer.Option(help="default-serial | slurm | (others, eventually...)"),
     ] = "default-serial",
 ):
     """ Run one or more jobs based on user modified preparation script and chosen method of execution. """

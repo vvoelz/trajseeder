@@ -4,6 +4,6 @@ from .slurm import SlurmExecutor
 
 EXECUTORS = {
     "default-serial": DefaultSerialExecutor,
-    "default-parallel": DefaultParallelExecutor,
+    #"default-parallel": DefaultParallelExecutor,
     "slurm": SlurmExecutor,
 }

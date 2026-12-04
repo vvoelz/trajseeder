@@ -179,13 +179,7 @@ def get_job_status(job_path: Path) -> str:
     with open(status_path, 'r') as f:
         status = f.read()
     
-    if status == "PENDING":
-        return status
-    elif status == "RUNNING":
-        return status  
-    elif status == "COMPLETE":
-        return status
-    elif status == "FAILED":
+    if status in ("PENDING", "RUNNING", "COMPLETE", "FAILED"):
         return status
     else:
         # Catch malformed writes
@@ -216,6 +210,8 @@ def clean_up_failed(project_path: Path) -> list[str]:
     jobs_path = project_path / "jobs"
     job_list = []
 
+    log("Cleaning up failed jobs...")
+
     for job_path in jobs_path.iterdir():
 
         if (get_job_status(job_path) == "FAILED" 
@@ -235,5 +231,7 @@ def clean_up_failed(project_path: Path) -> list[str]:
             update_job_status(job_path, "PENDING")
 
             job_list.append(job_path.name) 
+
+    log("Finished cleaning up!")
 
     return job_list

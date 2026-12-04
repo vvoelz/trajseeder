@@ -97,7 +97,7 @@ def write_readmemd(export_dir: Path):
             print(f"{a}  {b}  {c}", flush=True)
 
         rows.append(
-            f"RUN{i:<4}  {num_atoms:<7} {a:<10.3f} RUN{i}/system.xml"
+            f"RUN{i:<4} {num_atoms:<7} {a:<10.3f} RUN{i}/system.xml"
         )
     
     content = content + "\n".join(rows) + "\n"
@@ -125,8 +125,7 @@ def write_projectxml(export_dir: Path):
 
     if top == None:
         raise RuntimeError("You have no completed jobs!")
-
-    top = job / "topology.pdb"
+    
     num_atoms = 0
     with open(top) as f:
         for line in f:

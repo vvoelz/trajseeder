@@ -14,7 +14,7 @@ def export(
         typer.Option("--f", help="Don't warn user if not all jobs are finished."),
     ] = False,
 ):
-    """ Package the finished jobs to be run on F@H. """
+    """ Package finished jobs to be run on F@H. """
 
     project_path = Path(project_dir).expanduser().resolve()
     confirm_calibrated(project_path)

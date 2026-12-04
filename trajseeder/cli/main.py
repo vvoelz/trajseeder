@@ -1,6 +1,5 @@
 import typer
 
-from . import inspect
 from . import setup
 from . import calibrate
 from . import run
@@ -14,8 +13,6 @@ app = typer.Typer(
     help="trajseeder: Create molecular dynamics simulation seeds from structure ensembles.",
     #add_completion=False
     )
-
-#app.command()(inspect.inspect) # Inspect is planned for a future release
 
 app.command()(setup.setup)
 app.command()(calibrate.calibrate)

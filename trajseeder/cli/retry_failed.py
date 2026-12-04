@@ -19,7 +19,9 @@ def retry_failed(
 
     project_path = Path(project_dir).expanduser().resolve()
     confirm_calibrated(project_path)
-    job_ids = clean_up_failed(project_path)   
+    job_ids = clean_up_failed(project_path) 
+
+    print(f"Rerunning {len(job_ids)} failed jobs.")  
     
     executor_version = EXECUTORS[executor]
     executor_version().submit(project_path=project_path, job_ids=job_ids)

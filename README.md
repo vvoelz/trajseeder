@@ -165,7 +165,7 @@ trajseeder run trajseeder_project 0
 Trajseeder is designed around a staged workflow:
 
 ```text
-setup → calibrate → run → inspect/status/retry/verify
+setup → calibrate → run → status/clean/retry-failed/verify/export
 ```
 
 The intent is to separate **global ensemble setup** from **per-structure preparation jobs**.

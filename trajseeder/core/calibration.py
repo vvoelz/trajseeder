@@ -480,7 +480,9 @@ def _save_job(inputs):
     """ Loads a modeller from temp and saves is as PDB for a job. """
     modeller, output_path = inputs
 
-    with open(output_path, "w") as f:
+    output = output_path / "input.pdb"
+
+    with open(output, "w") as f:
         m = _load_modeller(modeller)
         PDBFile.writeFile(m.getTopology(), m.getPositions(), f)
 

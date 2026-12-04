@@ -214,9 +214,12 @@ The decision the user makes on cannonical box size along with config.json solvat
 
 A parallelize option is provided which will massively speed up this step. You should set it less than or equal to the number of CPUs your machine has. In my testing I have found each additional worker uses around 0.75-1.00 GiB with 250k atom models. With the overhead from the parent process, I never had issues running 8 workers on 8GiB of memory.
 
+If you would like to select the largest box under 250k atoms automatically without user input, a --max flag is provided.
+
 ```bash
 trajseeder calibrate trajseeder_project
 trajseeder calibrate trajseeder_project --parallelize 8
+trajseeder calibrate trajseeder_project --max
 ```
 
 This step is intended to determine parameters such as:

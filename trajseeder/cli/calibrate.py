@@ -8,6 +8,10 @@ def calibrate(
         str,
         typer.Argument(help="Project directory name, must have been initialized with plan"),
     ],
+     autoMax: Annotated[
+        bool,
+        typer.Option("--max", help="Automatically select the largest box containing under 250k atoms."),
+    ] = False,
     parallelize: Annotated[
         Optional[int],
         typer.Option(
@@ -25,5 +29,6 @@ def calibrate(
     
     run_calibration(
         project_path=project_path,
-        workers = parallelize
+        workers = parallelize,
+        autoMax = autoMax
     )

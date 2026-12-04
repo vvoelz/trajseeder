@@ -24,7 +24,7 @@ from openmm.unit import nanometer, nanometers, molar
 
 
 
-def run_calibration(project_path, workers):
+def run_calibration(project_path, workers, autoMax):
     """
     For a project established with "trajseeder plan", establishes cannonical 
     box size based on user input. Then solvates all structures in the project
@@ -60,7 +60,7 @@ def run_calibration(project_path, workers):
 
     log("Proceeding with calibration...")
 
-    userExtent, structuresCut = analyze_extents(project_path / "conforms")
+    userExtent, structuresCut = analyze_extents((project_path / "conforms"), autoMax)
 
     log("Equalizing solvation.")
 
@@ -186,7 +186,7 @@ def _print_histogram(data) -> None:
     print(f"\nconformations={n}  bins={bins}  bin width={bin_width:.2f}")
 
 
-def analyze_extents(structures_path: Path) -> tuple[float, list[str]]:
+def analyze_extents(structures_path: Path, autoMax: bool) -> tuple[float, list[str]]:
     """
     Input: a path to your project's structures
     Runs an analysis to inform user's choice for cannonical box length
@@ -226,6 +226,7 @@ def analyze_extents(structures_path: Path) -> tuple[float, list[str]]:
 
     print("Note: The padding selected in config.json is included in displayed extents.")
 
+    max_pct = 100
     if sorted_extents[-1] >= 13.56:
         n_under = np.searchsorted(sorted_extents, 13.56)  # count of values below the cap
         max_pct = (n_under - 1) / (len(sorted_extents) - 1) * 100 if n_under > 0 else 0
@@ -233,16 +234,19 @@ def analyze_extents(structures_path: Path) -> tuple[float, list[str]]:
             f"250k atoms. The largest percentile you could select to remain "
             f"under this cap is {max_pct:.1f}.\033[0m")
 
-    print("Please select a percentile 0-100.")
-    user_input = 100
-    while True:
-        try:
-            user_input = float(input().strip().lower())
-            if (user_input < 0) or (user_input > 100):
-                raise ValueError()
-            break
-        except ValueError:
-            print("Invalid input, please select a percentile 0-100.")
+    if autoMax:
+        user_input = max_pct
+    else:
+        print("Please select a percentile 0-100.")
+        user_input = 100
+        while True:
+            try:
+                user_input = float(input().strip().lower())
+                if (user_input < 0) or (user_input > 100):
+                    raise ValueError()
+                break
+            except ValueError:
+                print("Invalid input, please select a percentile 0-100.")
 
     userExtent = np.percentile(sorted_extents, user_input, method='nearest')
     cutoffIndex = np.searchsorted(sorted_extents, userExtent, side='right')

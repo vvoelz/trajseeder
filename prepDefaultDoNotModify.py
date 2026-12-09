@@ -28,7 +28,7 @@ logger.error(f"Oh no, an error!")
 
 Additionally, functionality is provided for simulation reporters:
 
-from trajseeder.core.log_manager import LoggerWriter
+from trajseeder.trajseeder.core.log_manager import LoggerWriter
 
 simulation.reporters.append(StateDataReporter(
     LoggerWriter(logger), 1000, step=True, potentialEnergy=True, temperature=True

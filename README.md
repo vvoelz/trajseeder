@@ -24,18 +24,21 @@ trajseeder addresses this by applying a single, standardized preparation protoco
 
 ## Design Philosophy
 
+trajseeder is designed to work "out of the box" while providing the user with the ability to edit essentially any part of the preparation protocol.
+
 trajseeder separates the preparation workflow into three conceptual stages:
 
 1. **Setup** an initial file system to contain your project.
 2. **Calibrate** equivalent conditions and solvate structures, saving relevant information and populating jobs.
 3. **Run** each preparation job independently to produce equilibrated OpenMM simulation seeds.
 
-
 Each calibration job:
 
 * constructs the molecular system
 * establishes a cannonical box length
 * adds the same number of solvent and ions to each box
+
+The structures that you provide to trajseeder are expected to be pre-cleaned pdb files all representing different conformations of the same protein. Trajseeder does not check this for you and as a user you are encouraged to do your due dilligence!
 
 The resulting outputs are intended to serve as **starting points for production simulations**, which may be executed later on HPC clusters or distributed computing platforms.
 
@@ -94,7 +97,6 @@ Current dependencies include:
 * NumPy
 * SciPy
 * Typer
-* rich
 * tqdm
 
 ### Install from PyPI
@@ -163,7 +165,7 @@ trajseeder run trajseeder_project 0
 Trajseeder is designed around a staged workflow:
 
 ```text
-setup → calibrate → run → inspect/status/retry/verify
+setup → calibrate → run → status/clean/retry-failed/verify/export
 ```
 
 The intent is to separate **global ensemble setup** from **per-structure preparation jobs**.
@@ -176,7 +178,7 @@ This step creates a configuration file (config.json) or allows the user
 to provide their own. The default file can be easily modified to fit the needs of your
 simulation.
 This step also creates preparation_script.py, a script outlining a standard
-openMM protocol to be applied to all solvated conforms in a later step. 
+openMM protocol to be applied to all of your solvated conformations in a later step. 
 This file can be modified according to the user's wishes.
 
 ```bash
@@ -205,12 +207,19 @@ trajseeder_project/
 
 ### 2. Calibrate the solvent environment
 
-Next, trajseeder uses provided input structures to allow the user to make informed decisions on size of
-cannonical box. This decision along with config.json solvates all structures under the same conditions
-and saves them as jobs to your project. The information on how they were solvated is saved to calibration.json.
+Next, trajseeder uses provided input structures to allow the user to make decisions on the size of the
+cannonical box. This decision is informed by a histogram printed to console and information about what percentile of conformations would be contained in various box sizes. We do not recommend exceeding 250k atoms within a box as this makes simulation both extremely intensive and far less accurate. A warning is printed to show which box sizes would exceed this limit.
+
+The decision the user makes on cannonical box size along with config.json solvates all structures under the same conditions and saves them as jobs to your project. The information on how they were solvated is saved to calibration.json.
+
+A parallelize option is provided which will massively speed up this step. You should set it less than or equal to the number of CPUs your machine has. In my testing I have found each additional worker uses around 0.75-1.00 GiB with 250k atom models. With the overhead from the parent process, I never had issues running 8 workers on 8GiB of memory.
+
+If you would like to select the largest box under 250k atoms automatically without user input, a --max flag is provided.
 
 ```bash
 trajseeder calibrate trajseeder_project
+trajseeder calibrate trajseeder_project --parallelize 8
+trajseeder calibrate trajseeder_project --max
 ```
 
 This step is intended to determine parameters such as:
@@ -259,12 +268,13 @@ prepare the simulation seeds for use. Each job reads only its own job directory 
 
 **default-parallel** - [Work in progress]
 
-**slurm** - [Work in progress]
+**slurm** - Designed to run jobs on a slurm cluster. This executor will generate a bash script in your project the first time you run it or re-generate a fresh one if you have deleted the script. This script generates based on the hardware on your cluster, and should work well by default. You are given the option to cancel the run and edit the bash script or continue with the default. Subsequent runs will use the generated bash script (with whatever edits you have made) to queue jobs on the cluster.
 
 
 ```bash
 trajseeder run trajseeder_project --all --executor default-serial
 trajseeder run trajseeder_project 0 1 2 3 --executor default-serial
+trajseeder run trajseeder_project --all --executor slurm
 ```
 
 A job will eventually perform the full preparation protocol, by default:
@@ -301,15 +311,41 @@ To summarize job progress:
 
 ```bash
 trajseeder status trajseeder_project
+trajseeder status trajseeder_project --verbose
+trajseeder status trajseeder_project --verbose --failed
+trajseeder status trajseeder_project --complete
 ```
 
-Example output:
+Example outputs:
 
 ```text
 PENDING: 4213
 RUNNING: 81
 COMPLETE: 2900
 FAILED: 16
+```
+
+With verbose flag you see the status of every job individually:
+```text
+Job#000000: COMPLETE
+        2026-10-30T15:43:01.638576+00:00
+        Job completed!
+Job#000001: FAILED
+        2026-10-30T21:15:08.346920+00:00
+        Previous job run detected as failure (silent crash / abort).
+Job#000002: PENDING
+        <No job.log found or job.log is blank.>
+```
+
+If you would like to limit which jobs are reported by verbose to a certain status, you can append the flag for that status.
+Using these flags without --verbose reports a list of which jobs are currently at that status.
+
+```text
+The following jobs are PENDING:
+Job#000000
+Job#000023
+Job#000053
+Job#000108
 ```
 
 Job status is tracked using simple `status.txt` files inside each job directory.
@@ -340,7 +376,10 @@ After a large preparation campaign, the `verify` command checks that outputs are
 
 ```bash
 trajseeder verify trajseeder_project
+trajseeder verify trajseeder_project 0 1 2 3
 ```
+
+If you only want to check specific jobs, add their numbers to the end of the command. Otherwise, all jobs are checked.
 
 This command is intended to detect issues such as:
 
@@ -351,6 +390,18 @@ This command is intended to detect issues such as:
 
 These checks are being acitvely developed and improved. If you notice trajseeder is producing problematic outputs,
 please report them to us so we can make our verification more robust.
+
+### 8. Export results for F@H
+
+Trajseeder provides functionality to export your simulation seeds in a format usable on Folding @ Home.
+
+```bash
+trajseeder export trajseeder_project
+```
+Your files will be exported into a new subfolder of your project directory <project name>_export.
+
+You may append the --f flag if you wish to silence the warning displayed when not all your jobs are complete.
+
 
 ## Typical Workflow
 

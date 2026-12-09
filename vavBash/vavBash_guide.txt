@@ -1,0 +1,4 @@
+
+This folder contains bash scripts that may be useful for other members of the Voelz lab, especially when working
+on the silverback SLURM cluster we have access to. The general public may also find these scripts useful as jumping off
+points for writing slurm scripts for calibrate and verify.

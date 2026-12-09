@@ -12,4 +12,4 @@ trajseeder verify "$PROJECT_DIR" "$SLURM_ARRAY_TASK_ID"
 
 
 # USAGE:
-# sbatch --array=0-100 verifyBash.sh traj_project
+# sbatch --array=0-100 verify.sh traj_project

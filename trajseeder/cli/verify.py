@@ -11,7 +11,7 @@ def verify(
     ],
     numbers: Annotated[
         Optional[list[int]],
-        typer.Argument(help="Trajectory numbers to verify. Omit to verify all."),
+        typer.Argument(help="Job numbers to verify. Omit to verify all."),
     ] = None,
 ):
     """ Verify outputs are valid simulation seeds. """

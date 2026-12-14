@@ -1,6 +1,8 @@
 from openmm import *
 from openmm.app import *
 from openmm.unit import nanometer,kelvin,picosecond,picoseconds, bar
+from trajseeder.trajseeder.core.log_manager import LoggerWriter
+from trajseeder.trajseeder.core.minimization_logger import LoggerMinimizationReporter
 
 """
 Provided here is a standard openMM protocol.
@@ -28,12 +30,23 @@ logger.error(f"Oh no, an error!")
 
 Additionally, functionality is provided for simulation reporters:
 
-from trajseeder.trajseeder.core.log_manager import LoggerWriter
+	simulation.reporters.append(StateDataReporter(
+		LoggerWriter(logger), 1000, step=True, potentialEnergy=True, temperature=True
+	))
 
-simulation.reporters.append(StateDataReporter(
-    LoggerWriter(logger), 1000, step=True, potentialEnergy=True, temperature=True
-))
+If you would like to track minimization, use the following *instead* of 
+the standard simulation.minimizeEnergy()
+
+	reporter = LoggerMinimizationReporter(LoggerWriter(logger), interval=100)
+	simulation.minimizeEnergy(maxIterations=0, reporter=reporter)
+	logger.info(
+		f"User script: Minimization finished after {reporter.round + 1} rounds, "
+		f"{reporter.total_iterations} total iterations, "
+		f"energy {reporter.initial_energy:.2f} -> {reporter.final_energy:.2f} kJ/mol"
+	)
+
 """
+
 
 def run_preparation_script(modeller: Modeller, forcefield: forcefield, logger) -> Simulation:
 	
@@ -49,11 +62,13 @@ def run_preparation_script(modeller: Modeller, forcefield: forcefield, logger) -
 	logger.info(f"User script: Creating simulation")
 	simulation = Simulation(modeller.topology, system, integrator)
 	simulation.context.setPositions(modeller.positions)
-	simulation.context.setVelocitiesToTemperature(300*kelvin)
-
+	
 	# Minimize energy
 	logger.info(f"User script: Minimizing energy")
 	simulation.minimizeEnergy()
+
+	# Setting velocities to temperature
+	simulation.context.setVelocitiesToTemperature(300*kelvin)
 
 	# NVT
 	logger.info(f"User script: Running NVT")

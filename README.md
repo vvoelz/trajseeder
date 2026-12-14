@@ -3,6 +3,8 @@ A Python package to systematically prepare OpenMM simulations from an ensemble o
 
 <details> <summary><strong>Overview</strong></summary>
           
+## Description
+
 **trajseeder** is a Python package for preparing large ensembles of protein structures for molecular dynamics simulation with OpenMM.
 
 The primary goal of trajseeder is to transform an ensemble of experimentally or computationally derived protein conformations into a collection of **uniform, equilibrated simulation seeds** that are ready for large-scale distributed molecular dynamics.
@@ -55,7 +57,6 @@ The resulting outputs are intended to serve as **starting points for production 
 ## Workflow
 
 ```text
-
    trajseeder setup
           │
           ▼

@@ -196,7 +196,7 @@ def make_bash_script(project_path: Path,
         "--job-name=trajseeder",
         "--ntasks=1",
         f"--cpus-per-task={_pick_cpus_per_task(partition)}",
-        f"--mem={_pick_mem_gb(partition)}GB"
+        f"--mem={_pick_mem_gb(partition)}GB",
         f"--output={log_dir}/%x_%A_%a.out",
         f"--partition={partition}"
     ]
